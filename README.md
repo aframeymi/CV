@@ -134,6 +134,7 @@ Open `http://localhost:5000` in a browser.
 - [Security overview](docs/security/README.md) — how the application is protected, topic by topic, with links to the code and tests.
 - [Threat model](docs/security/threat-model.md) — assets, threats by layer, and the status of each threat.
 - [ZAP baseline scan](docs/security/zap-baseline.md) — results of scanning the running application.
+- [Clean Code](docs/clean-code.md) — the clean-code principles in this project, with measurements before and after refactoring.
 
 ## Project structure
 
