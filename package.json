@@ -9,6 +9,7 @@
     "dev": "nodemon src/server.js",
     "test": "jest",
     "lint": "eslint . --max-warnings=0",
+    "lint:metrics": "eslint --config eslint.metrics.config.js src public prisma prismaClient.js",
     "prisma:seed": "prisma db seed",
     "prisma:seed:demo": "prisma db seed -- --demo",
     "deploy:prepare": "prisma generate && prisma migrate deploy && npm run prisma:seed"
