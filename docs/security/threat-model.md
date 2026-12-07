@@ -51,8 +51,9 @@ flowchart LR
         Browser["Browser<br/>citizen, admin, or attacker"]
     end
 
-    subgraph Z2["Render: hosting platform"]
-        Proxy["TLS-terminating proxy"]
+    subgraph Z2["Hosting: Cloudflare and Render"]
+        Cloudflare["Cloudflare"]
+        Proxy["Render proxies"]
         App["Express application"]
         Uploads[("public/uploads<br/>local disk")]
     end
@@ -60,7 +61,6 @@ flowchart LR
     subgraph Z3["Third-party services"]
         Firebase["Firebase Authentication"]
         Neon[("Neon PostgreSQL")]
-        CDN["jsDelivr CDN"]
         Maps["Google Maps embed"]
     end
 
@@ -69,15 +69,15 @@ flowchart LR
         GitHub["GitHub repository"]
     end
 
-    Browser -- "B1: HTTPS forms and cookie" --> Proxy
+    Browser -- "B1: HTTPS forms and cookie" --> Cloudflare
+    Cloudflare --> Proxy
     Proxy -- "HTTP" --> App
     App -- "writes files" --> Uploads
     App -- "B2: HTTPS credentials and tokens" --> Firebase
     App -- "B3: TLS SQL queries" --> Neon
-    Browser -- "B4: loads script" --> CDN
     Browser -- "B4: loads iframe" --> Maps
     Dev -- "B5: git push" --> GitHub
-    GitHub -- "B5: deploy" --> App
+    GitHub -- "B5: deploy after CI checks" --> App
 ```
 
 | Boundary | Crossing | Main concern |
@@ -85,8 +85,8 @@ flowchart LR
 | **B1** | Browser to application | All input is untrusted. Every request must be authenticated, authorized, and validated by the server. |
 | **B2** | Application to Firebase | The service-account key grants administrative control of the Firebase project. |
 | **B3** | Application to database | The connection string grants access to all stored personal data. |
-| **B4** | Browser to third-party content | A compromised third-party script runs with full access to the page. |
-| **B5** | Developer to production | Code and dependencies reach production, so a compromise here bypasses all runtime controls. |
+| **B4** | Browser to third-party content | Third-party content runs in the visitor's browser. The page loads no third-party scripts: the Content Security Policy allows scripts only from the site itself, and only Google Maps as a frame (T-31, T-32). |
+| **B5** | Developer to production | Code and dependencies reach production, so a compromise here bypasses all runtime controls. Branch protection lets changes in only through pull requests whose CI checks pass (T-42). |
 
 ## 3. Assets
 
@@ -113,12 +113,12 @@ A1 is personal data under the GDPR, so a leak is a legal issue as well as a tech
 | Registered citizen | Own account | Change or delete the reports of others, become admin |
 | Automated bot | Any public route, at volume | Guess passwords, create spam accounts, fill the disk |
 | Network attacker | Traffic between the user and the service | Read or alter traffic |
-| Supply-chain attacker | A dependency or CDN file | Run code in the application or the browser |
+| Supply-chain attacker | A dependency, a GitHub Action, or embedded third-party content | Run code in the application, the build, or the browser |
 | Developer, by mistake | Repository and secrets | Accidentally leak a secret, or wipe data with the seed script |
 
 ## 5. Entry points
 
-This table shows the protection each route has **today**. "Verified login" means a valid session for a Firebase account whose email address is verified. The profile is matched by Firebase ID, and created on first use.
+This table shows the protection each route has **today**. "Verified login" means a valid session for a Firebase account whose email address is verified. The profile is matched by Firebase ID, and created on first use. Every `POST` also needs a valid CSRF token, or it is refused with 403 (T-30).
 
 | Route | Login required | Permission check | Notes |
 |---|---|---|---|
@@ -127,16 +127,16 @@ This table shows the protection each route has **today**. "Verified login" means
 | `GET /report` | No | Not needed | Form only, submission requires login |
 | `GET /track` | No | Not needed | Lists 20 reports per page, without author data (T-29) |
 | `GET /profile` | Verified login | Not needed | Shows static content |
-| `POST /submit-report` | Verified login | Not needed | One JPEG, PNG, or WebP image of at most 5 MB, checked by content |
+| `POST /submit-report` | Verified login | Not needed | One JPEG, PNG, or WebP image of at most 5 MB, checked by content. At most 20 reports per IP address per hour |
 | `GET /track/:id/edit` | Verified login | Author or admin | Fixed in Step 2 (T-20) |
 | `POST /track/:id/edit` | Verified login | Author or admin | Fixed in Step 2 (T-20) |
 | `POST /track/:id/delete` | Verified login | Author or admin | Shares the edit check |
 | `GET /admin/report-stats` | Verified login | Admin only | Fixed in Step 2 (T-21) |
 | `GET /admin/analytics` | Verified login | Admin only | Returns names and emails, so admin only (T-21) |
-| `POST /api/register` | No | Not needed | Stateless Firebase call, verification email sent. No rate limit yet |
-| `POST /api/login` | No | Not needed | Generic error message. No rate limit yet |
+| `POST /api/register` | No | Not needed | Verification email sent. At most 5 registrations per IP address per hour |
+| `POST /api/login` | No | Not needed | Generic error message. At most 10 failed logins per IP address in 15 minutes |
 | `POST /api/logout` | No | Not needed | Revokes the session at Firebase |
-| `POST /api/reset-password` | No | Not needed | Same notice whether or not the account exists |
+| `POST /api/reset-password` | No | Not needed | Same notice whether or not the account exists. At most 5 reset emails per IP address per hour |
 
 ## 6. Threats by layer
 
