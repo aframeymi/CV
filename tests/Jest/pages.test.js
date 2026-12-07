@@ -40,10 +40,13 @@ describe('public pages', () => {
 });
 
 describe('GET /profile', () => {
-  it('asks a visitor with no cookie to log in', async () => {
+  it('shows the sign-in page to a visitor with no cookie', async () => {
     const response = await request(app).get('/profile');
 
     expect(response.status).toBe(401);
+    expect(response.headers['content-type']).toMatch(/text\/html/);
+    expect(response.text).toContain('Please log in to continue.');
+    expect(response.text).toContain('action="/api/login"');
   });
 
   it('asks a visitor with an invalid token to log in', async () => {
@@ -60,7 +63,7 @@ describe('GET /profile', () => {
     const response = await request(app).get('/profile').set('Cookie', SESSION_COOKIE);
 
     expect(response.status).toBe(403);
-    expect(response.body.error).toMatch(/verify your email/);
+    expect(response.text).toContain('Please verify your email address, then log in again.');
   });
 
   it('shows the page to a logged-in, verified user', async () => {
