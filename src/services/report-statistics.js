@@ -13,6 +13,23 @@ export async function getPublicReportStatistics() {
   return { countsByStatus, busiestNeighborhoods };
 }
 
+// For administrators: report counts per city and status.
+// $queryRaw sends any ${value} placed in the query as a parameter, never as SQL text,
+// so adding a filter later cannot open the query to SQL injection.
+export function countReportsByCityAndStatus() {
+  return prisma.$queryRaw`
+    SELECT
+      c.name AS city,
+      r.status AS status,
+      COUNT(*)::int AS count
+    FROM reports r
+    JOIN neighborhoods n ON n.id = r.neighborhood_id
+    JOIN cities c ON c.id = n.city_id
+    GROUP BY c.name, r.status
+    ORDER BY c.name, r.status;
+  `;
+}
+
 // Contains names and emails, so it must only ever be served to administrators
 export function findTopReporters() {
   return prisma.user.findMany({

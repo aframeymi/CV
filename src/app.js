@@ -1,6 +1,5 @@
 import express from 'express';
 import path from 'path';
-import prisma from '../prismaClient.js';
 import cookieParser from 'cookie-parser';
 import router from './routes/index.js';
 import middleware from './middleware/index.js';
@@ -10,9 +9,15 @@ import { handleError, notFound } from './middleware/error-handler.js';
 import { receiveImage } from './middleware/image-upload.js';
 import { limitReportSubmissions } from './middleware/rate-limits.js';
 import { preventCaching, securityHeaders } from './middleware/security-headers.js';
-import { deleteImage, saveImage, UnsupportedImageError } from './services/image-storage.js';
+import { UnsupportedImageError } from './services/image-storage.js';
+import { listCitiesWithNeighborhoods } from './services/locations.js';
+import { createReport, deleteReport, UnknownNeighborhoodError, updateReportText } from './services/report-service.js';
 import { loadReportForModification } from './middleware/report-access.js';
-import { findTopReporters, getPublicReportStatistics } from './services/report-statistics.js';
+import {
+  countReportsByCityAndStatus,
+  findTopReporters,
+  getPublicReportStatistics,
+} from './services/report-statistics.js';
 import { findReportPage } from './services/report-listing.js';
 import { logSecurityEvent } from './services/server-log.js';
 import { toScriptJson } from './utils/script-json.js';
@@ -67,10 +72,7 @@ app.get('/profile', middleware.requireVerifiedUser, (req, res) => {
 // Loading cities & neighbourhoods 
 app.get('/report', async (req, res, next) => {
   try {
-    const cities = await prisma.city.findMany({
-      include: { neighborhoods: true },
-      orderBy: { name: 'asc' },
-    });
+    const cities = await listCitiesWithNeighborhoods();
     return res.render('report', { title: 'Report', cities, citiesJson: toScriptJson(cities) });
   } catch (error) {
     return next(error);
@@ -88,48 +90,21 @@ app.post('/submit-report', middleware.requireVerifiedUser, limitReports, receive
   if (problem) {
     return res.status(422).send(problem);
   }
-  const { title, description, neighborhoodId } = values;
-
-  let image = null;
   try {
-    const neighborhood = await prisma.neighborhood.findUnique({ where: { id: neighborhoodId } });
-    if (!neighborhood) {
-      return res.status(422).send('Invalid neighborhoodId.');
-    }
-    image = req.file ? await saveImage(req.file) : null;
-    const report = await createReportWithHistory({ title, description, neighborhoodId, author: req.currentUser, image });
+    const report = await createReport(values, req.currentUser, req.file);
     logSecurityEvent('report.created', req, { reportId: report.id });
     return res.redirect('/track');
   } catch (error) {
+    if (error instanceof UnknownNeighborhoodError) {
+      return res.status(422).send(error.message);
+    }
     if (error instanceof UnsupportedImageError) {
       logSecurityEvent('upload.rejected', req, { reason: 'unsupported_type' });
       return res.status(415).send(error.message);
     }
-    if (image) {
-      await deleteImage(image).catch((cleanupError) => console.error('Could not remove image:', cleanupError.message));
-    }
     return next(error);
   }
 });
-
-// Saves the report, its first status entry, and its image attachment together, or none of them.
-// Returns the new report.
-function createReportWithHistory({ title, description, neighborhoodId, author, image }) {
-  return prisma.$transaction(async (tx) => {
-    const report = await tx.report.create({
-      data: { title, description, imageUrl: image?.url ?? null, status: 'OPEN', authorId: author.id, neighborhoodId },
-    });
-    await tx.statusChange.create({
-      data: { reportId: report.id, from: 'OPEN', to: 'OPEN', changedBy: author.email || null },
-    });
-    if (image) {
-      await tx.attachment.create({
-        data: { reportId: report.id, url: image.url, mimeType: image.mimeType, sizeBytes: image.sizeBytes },
-      });
-    }
-    return report;
-  });
-}
 
 app.get('/track', async (req, res, next) => {
   const { values, problem } = checkForm(pageQuery, req.query);
@@ -166,8 +141,7 @@ app.post('/track/:id/edit', modifiableReport, async (req, res, next) => {
     return res.status(422).send(problem);
   }
   try {
-    // values holds only the title and description, so no other column can be changed through this form
-    await prisma.report.update({ where: { id: req.report.id }, data: values });
+    await updateReportText(req.report.id, values);
     logReportChange('report.updated', req);
     return res.redirect('/track');
   } catch (error) {
@@ -177,7 +151,7 @@ app.post('/track/:id/edit', modifiableReport, async (req, res, next) => {
 
 app.post('/track/:id/delete', modifiableReport, async (req, res, next) => {
   try {
-    await prisma.report.delete({ where: { id: req.report.id } });
+    await deleteReport(req.report.id);
     logReportChange('report.deleted', req);
     return res.redirect('/track');
   } catch (error) {
@@ -188,22 +162,10 @@ app.post('/track/:id/delete', modifiableReport, async (req, res, next) => {
 // Every /admin route requires a logged-in, verified administrator
 const adminOnly = [middleware.requireVerifiedUser, middleware.requireAdmin];
 
-// Admin: count reports per city and status.
-// $queryRaw sends any ${value} placed in the query as a parameter, never as SQL text,
-// so adding a filter later cannot open the query to SQL injection.
+// Admin: report counts per city and status
 app.get('/admin/report-stats', adminOnly, async (req, res, next) => {
   try {
-    const rows = await prisma.$queryRaw`
-      SELECT
-        c.name AS city,
-        r.status AS status,
-        COUNT(*)::int AS count
-      FROM reports r
-      JOIN neighborhoods n ON n.id = r.neighborhood_id
-      JOIN cities c ON c.id = n.city_id
-      GROUP BY c.name, r.status
-      ORDER BY c.name, r.status;
-    `;
+    const rows = await countReportsByCityAndStatus();
     return res.json({ rows });
   } catch (error) {
     return next(error);
