@@ -31,3 +31,20 @@ Measured on 7 December 2026, before the clean-code refactoring: 24 source files,
 | `src/middleware/error-handler.js` | `handleError` has 4 parameters, limit 3 | Kept: Express recognises an error handler only by its four parameters `(error, req, res, next)` |
 
 Most of the code was already within the limits, because the security work split it into small, single-purpose modules. The main problem the numbers show is `src/app.js`, which sets up the application, defines 15 routes, and contains the logic for saving a report.
+
+### After step 2: splitting `app.js`
+
+3 findings remain. Both findings in `src/app.js` are gone.
+
+| Measure | Before | After |
+|---|---|---|
+| Lines in `src/app.js` | 239 | 49 |
+| Responsibilities of `src/app.js` | Setup, 15 routes, database work | Setup only |
+| Findings | 5 | 3 |
+
+How it was done, in two commits that each passed all tests:
+
+1. The database work moved into services: [`report-service.js`](../src/services/report-service.js), [`locations.js`](../src/services/locations.js), and the admin query in [`report-statistics.js`](../src/services/report-statistics.js). The routes only translate between HTTP and those functions.
+2. The routes moved into [`src/routes/`](../src/routes), one module per area: accounts, pages, reports, and statistics.
+
+The tests were not changed, so they show that the behaviour stayed the same. In addition, 18 requests to the running application gave the same status codes before and after the split.

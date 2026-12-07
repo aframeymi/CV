@@ -153,12 +153,12 @@ Open `http://localhost:5000` in a browser.
 ├── public/                 # Stylesheet, browser scripts, images, and uploaded photos
 ├── src/
 │   ├── server.js           # Loads .env and starts the server
-│   ├── app.js              # Express setup, middleware order, and page routes
+│   ├── app.js              # Wires the app together: settings, middleware order, routes, error handlers
 │   ├── config/             # Firebase Admin SDK and trusted proxy settings
 │   ├── controllers/        # Login, logout, registration, and password reset
 │   ├── middleware/         # Security headers, CSRF, rate limits, sessions, uploads, errors
 │   ├── policies/           # Who may do what: roles and report changes
-│   ├── routes/             # Account routes under /api
+│   ├── routes/             # Routes by area: accounts, pages, reports, statistics
 │   ├── services/           # Firebase, sessions, profiles, images, reports, logging
 │   ├── utils/              # Small helpers, such as JSON for inline scripts
 │   └── validation/         # The rules every form must meet
