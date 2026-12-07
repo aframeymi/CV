@@ -14,6 +14,10 @@ import { checkForm, newReportForm, pageQuery, reportChangesForm } from '../valid
 
 const router = Router();
 
+// Fixed texts for the visitor, so the message of an error never ends up in a response
+const UNKNOWN_NEIGHBORHOOD = 'Invalid neighborhoodId.';
+const UNSUPPORTED_IMAGE = 'Please upload a JPEG, PNG, or WebP image.';
+
 const limitReports = limitReportSubmissions((req, res) =>
   res.status(429).send('You have sent many reports in a short time. Please try again in an hour.')
 );
@@ -31,11 +35,11 @@ router.post('/submit-report', middleware.requireVerifiedUser, limitReports, rece
     return res.redirect('/track');
   } catch (error) {
     if (error instanceof UnknownNeighborhoodError) {
-      return res.status(422).send(error.message);
+      return res.status(422).send(UNKNOWN_NEIGHBORHOOD);
     }
     if (error instanceof UnsupportedImageError) {
       logSecurityEvent('upload.rejected', req, { reason: 'unsupported_type' });
-      return res.status(415).send(error.message);
+      return res.status(415).send(UNSUPPORTED_IMAGE);
     }
     return next(error);
   }
