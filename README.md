@@ -134,6 +134,7 @@ Open `http://localhost:5000` in a browser.
 - [Security overview](docs/security/README.md) — how the application is protected, topic by topic, with links to the code and tests.
 - [Threat model](docs/security/threat-model.md) — assets, threats by layer, and the status of each threat.
 - [ZAP baseline scan](docs/security/zap-baseline.md) — results of scanning the running application.
+- [Clean Code](docs/clean-code.md) — the clean-code principles in this project, with measurements before and after refactoring.
 
 ## Project structure
 
@@ -195,6 +196,7 @@ These run on every pull request and every change to `main` ([`.github/workflows`
 |---|---|---|
 | Jest and SuperTest | Behaviour of every route, security rule, and service | `npm test`, CI job "Tests" |
 | ESLint with `eslint-plugin-security` | Common bugs, and patterns that often lead to vulnerabilities, such as dynamic file paths or unsafe regular expressions. Warnings fail the check | `npm run lint`, CI job "Lint", rules in [`eslint.config.js`](eslint.config.js) |
+| ESLint clean-code limits | Function complexity, length, statements, parameters, nesting, and file length. Reported as warnings while the refactoring is under way; see [Clean Code](docs/clean-code.md) | `npm run lint:metrics`, rules in [`eslint.metrics.config.js`](eslint.metrics.config.js) |
 | `npm audit` | Known vulnerabilities in dependencies. Fails on critical ones | `npm audit --omit=dev`, CI job "Dependency audit" |
 | gitleaks | Secrets such as keys or passwords anywhere in the Git history | CI job "Secret scan" |
 | CodeQL | Vulnerabilities found by following data through the code, such as injection or path traversal | CI workflow "CodeQL", results under **Security > Code scanning** |
