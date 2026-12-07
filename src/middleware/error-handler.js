@@ -19,6 +19,7 @@ export function notFound(req, res) {
 }
 
 // Express recognises an error handler by its four parameters, so `next` must stay even when unused
+// eslint-disable-next-line max-params -- Express requires exactly these four parameters
 export function handleError(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
