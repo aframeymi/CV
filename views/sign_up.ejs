@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<%# Shared page head (stylesheet and page title) %>
 <%- include('includes/head') %>
 
 <body>
-  <%# Shared navigation bar %>
   <%- include('includes/navbar') %>
   <main class="main">
 
@@ -12,7 +10,6 @@
       <h1>REGISTER</h1>
       
       
-      <%# Registration form: posts the details to /api/register %>
       <form action="/api/register" method="post" target="_self">
         <%- include('includes/csrf-field') %>
         <input type="text" name="name" placeholder="Name" required> <br>
@@ -30,16 +27,13 @@
         <input type="submit" id="sign-in" value="SIGN UP">
       </form>
 
-      <%# Show an error message if the server passed one to the page %>
       <% if (typeof error !== 'undefined') { %>
         <p class="form-error" role="alert"><%= error %></p>
       <% } %>
 
-      <%# Link to the login page %>
       <p>Already have an account? <a href="/sign_in">SIGN IN</a></p>
     </div>
   </main>
-  <%# Script with the profile menu toggle %>
   <script src="/script.js"></script>
 </body>
 </html>

@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-<%# Shared page head (stylesheet and page title) %>
 <%- include('includes/head') %>
 
 
 
 <body>
-    <%# Shared navigation bar %>
     <%- include('includes/navbar') %>
 
 <main class="main">
@@ -14,7 +12,6 @@
         <h1>WELCOME</h1>
         <img src="/pp.jpg" alt="profile-pic">
         
-        <%# Messages from the server, for example a failed login %>
         <% if (typeof error !== 'undefined' && error) { %>
             <p class="form-error" role="alert"><%= error %></p>
         <% } %>
@@ -22,7 +19,6 @@
             <p class="form-notice" role="status"><%= notice %></p>
         <% } %>
 
-        <%# Login form: posts email and password to /api/login %>
         <form method="POST" action="/api/login">
           <%- include('includes/csrf-field') %>
             <input type="email" name="email" placeholder="Email" required />
@@ -40,11 +36,9 @@
             </form>
         </details>
 
-        <%# Link to the registration page %>
         <p>New in here? <a href="/sign_up">SIGN UP</a></p>
     </div>
 </main>
-<%# Script with the profile menu toggle %>
 <script src="/script.js"></script>
 
 </body>
