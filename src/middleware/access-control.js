@@ -9,7 +9,7 @@ function rememberToken(req, res, token) {
 }
 
 // Lets through a logged-in user with a verified email, and loads their profile into req.currentUser
-const requireVerifiedUser = async (req, res, next) => {
+export async function requireVerifiedUser(req, res, next) {
   const token = await readSession(req);
   if (!token) {
     logSecurityEvent('access.denied', req, { reason: 'not_logged_in' });
@@ -30,19 +30,19 @@ const requireVerifiedUser = async (req, res, next) => {
     }
     return next(error);
   }
-};
+}
 
 // Must run after requireVerifiedUser
-const requireAdmin = (req, res, next) => {
+export function requireAdmin(req, res, next) {
   if (!isAdmin(req.currentUser)) {
     logSecurityEvent('access.denied', req, { reason: 'not_admin' });
     return res.status(403).json({ error: 'Administrator access only.' });
   }
   return next();
-};
+}
 
 // Runs on every request so pages can show whether someone is logged in. Never blocks a request.
-const attachUserIfPresent = async (req, res, next) => {
+export async function attachUserIfPresent(req, res, next) {
   const token = await readSession(req);
   if (token) {
     rememberToken(req, res, token);
@@ -50,10 +50,10 @@ const attachUserIfPresent = async (req, res, next) => {
     res.locals.user = null;
   }
   return next();
-};
+}
 
 export default {
   requireVerifiedUser,
   requireAdmin,
   attachUserIfPresent,
-};
+}

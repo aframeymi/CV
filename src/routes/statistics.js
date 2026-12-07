@@ -1,6 +1,6 @@
 // Report statistics: public totals for the graph page, and detailed figures for administrators
 import { Router } from 'express';
-import middleware from '../middleware/index.js';
+import { requireAdmin, requireVerifiedUser } from '../middleware/access-control.js';
 import {
   countReportsByCityAndStatus,
   findTopReporters,
@@ -19,7 +19,7 @@ router.get('/api/stats', async (req, res, next) => {
 });
 
 // Every /admin route requires a logged-in, verified administrator
-const adminOnly = [middleware.requireVerifiedUser, middleware.requireAdmin];
+const adminOnly = [requireVerifiedUser, requireAdmin];
 
 router.get('/admin/report-stats', adminOnly, async (req, res, next) => {
   try {

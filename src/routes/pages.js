@@ -1,6 +1,6 @@
 // Pages that show information or a form, without changing anything
 import { Router } from 'express';
-import middleware from '../middleware/index.js';
+import { requireVerifiedUser } from '../middleware/access-control.js';
 import { listCitiesWithNeighborhoods } from '../services/locations.js';
 import { toScriptJson } from '../utils/script-json.js';
 
@@ -22,7 +22,7 @@ router.get('/graph', (req, res) => {
   res.render('graph', { title: 'Graph' });
 });
 
-router.get('/profile', middleware.requireVerifiedUser, (req, res) => {
+router.get('/profile', requireVerifiedUser, (req, res) => {
   res.render('profile', { title: 'Profile' });
 });
 

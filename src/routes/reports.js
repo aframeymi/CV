@@ -1,6 +1,6 @@
 // Submitting, listing, editing, and deleting reports
 import { Router } from 'express';
-import middleware from '../middleware/index.js';
+import { requireVerifiedUser } from '../middleware/access-control.js';
 import { checkCsrfToken } from '../middleware/csrf-protection.js';
 import { notFound } from '../middleware/error-handler.js';
 import { receiveImage } from '../middleware/image-upload.js';
@@ -24,7 +24,7 @@ const limitReports = limitReportSubmissions((req, res) =>
 
 // The image is saved only once the rest of the form is valid.
 // The limit comes before the image is read, so a client over the limit cannot fill the memory either.
-router.post('/submit-report', middleware.requireVerifiedUser, limitReports, receiveImage, checkCsrfToken, async (req, res, next) => {
+router.post('/submit-report', requireVerifiedUser, limitReports, receiveImage, checkCsrfToken, async (req, res, next) => {
   const { values, problem } = checkForm(newReportForm, req.body);
   if (problem) {
     return res.status(422).send(problem);
@@ -62,7 +62,7 @@ router.get('/track', async (req, res, next) => {
 });
 
 // Only the author or an admin may open the edit form, save changes, or delete a report
-const modifiableReport = [middleware.requireVerifiedUser, loadReportForModification];
+const modifiableReport = [requireVerifiedUser, loadReportForModification];
 
 // Records who changed a report, and whether an admin changed a report by someone else
 function logReportChange(event, req) {
