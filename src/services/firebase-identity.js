@@ -12,13 +12,13 @@ export class FirebaseIdentityError extends Error {
 }
 
 export async function signInWithPassword(email, password) {
-  const result = await callIdentityToolkit('signInWithPassword', { email, password, returnSecureToken: true });
-  return { idToken: result.idToken, uid: result.localId };
+  const account = await callIdentityToolkit('signInWithPassword', { email, password, returnSecureToken: true });
+  return { idToken: account.idToken, uid: account.localId };
 }
 
 export async function signUpWithPassword(email, password) {
-  const result = await callIdentityToolkit('signUp', { email, password, returnSecureToken: true });
-  return { idToken: result.idToken, uid: result.localId, email: result.email };
+  const account = await callIdentityToolkit('signUp', { email, password, returnSecureToken: true });
+  return { idToken: account.idToken, uid: account.localId, email: account.email };
 }
 
 export async function sendVerificationEmail(idToken) {
@@ -39,15 +39,15 @@ async function callIdentityToolkit(action, body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const result = await response.json();
+  const responseBody = await response.json();
   if (!response.ok) {
-    throw new FirebaseIdentityError(errorCodeFrom(result));
+    throw new FirebaseIdentityError(errorCodeFrom(responseBody));
   }
-  return result;
+  return responseBody;
 }
 
 // Firebase sends codes such as "WEAK_PASSWORD : Password should be at least 6 characters"
-function errorCodeFrom(result) {
-  const message = result?.error?.message ?? 'UNKNOWN_ERROR';
+function errorCodeFrom(responseBody) {
+  const message = responseBody?.error?.message ?? 'UNKNOWN_ERROR';
   return message.split(' : ')[0].trim();
 }
