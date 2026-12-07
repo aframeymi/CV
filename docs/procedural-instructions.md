@@ -129,11 +129,11 @@ Verify the smallest possible Express response.
 
 ### Procedure
 
-1. Open `src/app.js`.
-2. Add the following route above the lines `app.use(notFound);` and `app.use(handleError);` at the end of the file. A route added below them is never reached, because the 404 handler answers first:
+1. Open `src/routes/pages.js`, which holds the routes for simple pages.
+2. Add the following route above the last line, `export default router;`:
 
    ```js
-   app.get('/hello', (req, res) => {
+   router.get('/hello', (req, res) => {
      res.send('Hello World');
    });
    ```

@@ -129,7 +129,7 @@ async function nameAccount(uid, displayName) {
   }
 }
 
-// Shown once a client has reached one of the rate limits in routes/index.js
+// Shown once a client has reached one of the rate limits in routes/accounts.js
 export function refuseMoreLogins(req, res) {
   return renderSignIn(res, 429, { error: TOO_MANY_ATTEMPTS });
 }
