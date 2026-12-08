@@ -60,3 +60,14 @@ The tests were not changed, so they show that the behaviour stayed the same. In 
 
 - `register` (17 statements) now only handles the request and the response. Creating the account moved into [`account-service.js`](../src/services/account-service.js), and choosing the error message into `describeRegistrationFailure`.
 - `showError` (4 parameters) became `showErrorPage(res, { status, message, errorId })`, which other middleware also uses to explain a refusal.
+
+### After step 4: dead code
+
+Code that nothing used, or that only pretended to work, was removed (YAGNI).
+
+| Removed | Why |
+|---|---|
+| 4 images in `public/` | No page referenced them |
+| 6 exports | Only used inside their own module, so they are now private |
+| The **Setting** menu link and the home-page feedback form | Both led to pages that do not exist and showed the 404 page |
+| The fixed numbers 1524, 1280, and 2390 on the home page | They looked like real data but were not. [`home.js`](../public/home.js) now reads the real counts from `/api/stats`, the same public endpoint the graph page uses |
