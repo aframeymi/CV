@@ -1,16 +1,24 @@
-// Playwright helper for defining the test configuration
-import { defineConfig } from '@playwright/test';
+// Browser tests for what only a real browser can show: scripts running under the Content Security Policy,
+// the menu, the report form's city and neighborhood lists, and the charts.
+// They only read pages, so they never change the database the app uses.
+import { defineConfig, devices } from '@playwright/test';
 
+const PORT = 5099;
 
 export default defineConfig({
-  // Folder that contains the browser (end-to-end) tests
-  testDir: './tests/E2E', 
-  // Retry a failed test once before reporting it as failed
-  retries: 1, 
-  // Browser settings
+  testDir: './tests/E2E',
+  // A test that only passes on a second try hides a real problem, so there are no retries
+  retries: 0,
   use: {
-    // Run without opening a visible browser window
-    headless: true, 
+    baseURL: `http://localhost:${PORT}`,
+    headless: true,
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Starts the app on its own port, so it never collides with a development server already running
+  webServer: {
+    command: 'node src/server.js',
+    url: `http://localhost:${PORT}`,
+    env: { PORT: String(PORT) },
+    reuseExistingServer: false,
   },
 });
-

@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest",
+    "test:browser": "playwright test",
     "lint": "eslint . --max-warnings=0",
     "prisma:seed": "prisma db seed",
     "prisma:seed:demo": "prisma db seed -- --demo",
