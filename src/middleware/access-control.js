@@ -52,9 +52,3 @@ export async function attachUserIfPresent(req, res, next) {
   }
   return next();
 }
-
-export default {
-  requireVerifiedUser,
-  requireAdmin,
-  attachUserIfPresent,
-}
