@@ -23,7 +23,7 @@ function fakeStatisticsData() {
     { id: 'n2', name: 'Kreuzberg', city: { name: 'Berlin' } },
   ]);
   prisma.user.findMany.mockResolvedValue([
-    { firstName: 'Bob', lastName: 'Brown', email: 'bob@example.com', _count: { reports: 5 } },
+    { firstName: 'Tara', lastName: 'Top', email: 'top.reporter@example.com', _count: { reports: 5 } },
   ]);
   prisma.$queryRaw.mockResolvedValue([{ city: 'Berlin', status: 'OPEN', count: 4 }]);
 }
@@ -43,7 +43,8 @@ describe.each(ADMIN_ROUTES)('GET %s', (route) => {
     const response = await request(app).get(route).set('Cookie', SESSION_COOKIE);
 
     expect(response.status).toBe(403);
-    expect(response.text).not.toContain('bob@example.com');
+    expect(response.text).not.toContain('top.reporter@example.com');
+    expect(response.text).toContain('Administrator access only.');
   });
 
   it('answers an admin', async () => {

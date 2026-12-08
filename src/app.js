@@ -4,7 +4,7 @@ import express from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import { trustedProxyHops } from './config/proxy.js';
-import middleware from './middleware/index.js';
+import { attachUserIfPresent } from './middleware/access-control.js';
 import { provideCsrfToken, requireCsrfToken } from './middleware/csrf-protection.js';
 import { handleError, notFound } from './middleware/error-handler.js';
 import { preventCaching, securityHeaders } from './middleware/security-headers.js';
@@ -35,7 +35,7 @@ app.use(cookieParser());
 // Before the session is checked, so a forged request is refused without any further work
 app.use(provideCsrfToken);
 app.use(requireCsrfToken);
-app.use(middleware.attachUserIfPresent);
+app.use(attachUserIfPresent);
 
 app.use(accountRoutes);
 app.use(pageRoutes);

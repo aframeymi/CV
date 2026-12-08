@@ -82,8 +82,8 @@ export const pageQuery = z.object({ page: z.coerce.number().int().min(1).default
 // Returns the cleaned values, or the message of the first rule the input breaks.
 // Fields that a form does not define are dropped, so handlers only ever see known fields.
 export function checkForm(form, input) {
-  const result = form.safeParse(input);
-  return result.success ? { values: result.data } : { problem: result.error.issues[0].message };
+  const parsed = form.safeParse(input);
+  return parsed.success ? { values: parsed.data } : { problem: parsed.error.issues[0].message };
 }
 
 export function isRecordId(value) {

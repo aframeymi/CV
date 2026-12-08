@@ -1,14 +1,8 @@
-import {
-  FirebaseIdentityError,
-  sendPasswordResetEmail,
-  sendVerificationEmail,
-  setDisplayName,
-  signInWithPassword,
-  signUpWithPassword,
-} from '../services/firebase-identity.js';
+import { createAccount } from '../services/account-service.js';
+import { FirebaseIdentityError, sendPasswordResetEmail, signInWithPassword } from '../services/firebase-identity.js';
 import { logSecurityEvent } from '../services/server-log.js';
 import { endSession, startSession } from '../services/session-service.js';
-import { findOrCreateProfile, ProfileConflictError } from '../services/user-profile-service.js';
+import { ProfileConflictError } from '../services/user-profile-service.js';
 import {
   checkForm,
   loginForm,
@@ -81,23 +75,21 @@ export async function register(req, res, next) {
     return renderSignUp(res, 422, problem);
   }
   try {
-    const account = await signUpWithPassword(values.email, values.password);
-    const displayName = `${values.name} ${values.surname}`;
-    await nameAccount(account.uid, displayName);
-    await sendVerificationEmail(account.idToken);
-    await findOrCreateProfile({ uid: account.uid, email: account.email, name: displayName });
-    logSecurityEvent('account.registered', req, { firebaseUid: account.uid });
+    const firebaseUid = await createAccount(values);
+    logSecurityEvent('account.registered', req, { firebaseUid });
     return renderSignIn(res, 201, { notice: REGISTERED });
   } catch (error) {
-    if (error instanceof ProfileConflictError) {
-      return renderSignUp(res, 409, error.message);
-    }
-    const failure = error instanceof FirebaseIdentityError && REGISTRATION_FAILURES[error.code];
-    if (failure) {
-      return renderSignUp(res, failure.status, failure.message);
-    }
-    return next(error);
+    const failure = describeRegistrationFailure(error);
+    return failure ? renderSignUp(res, failure.status, failure.message) : next(error);
   }
+}
+
+// What to tell someone whose registration failed for a reason they can act on, or null for anything else
+function describeRegistrationFailure(error) {
+  if (error instanceof ProfileConflictError) {
+    return { status: 409, message: error.message };
+  }
+  return (error instanceof FirebaseIdentityError && REGISTRATION_FAILURES[error.code]) || null;
 }
 
 // The notice is the same whether or not an account exists, so the form does not reveal registered addresses
@@ -118,15 +110,6 @@ export async function requestPasswordReset(req, res, next) {
     }
   }
   return renderSignIn(res, 200, { notice: PASSWORD_RESET_REQUESTED });
-}
-
-// The name is only for display, so a failure here must not stop the registration
-async function nameAccount(uid, displayName) {
-  try {
-    await setDisplayName(uid, displayName);
-  } catch (error) {
-    console.error('Could not set the display name of a new account:', error.message);
-  }
 }
 
 // Shown once a client has reached one of the rate limits in routes/accounts.js

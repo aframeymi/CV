@@ -4,7 +4,7 @@ This document shows how the clean-code principles are applied in Community Voice
 
 ## Measuring the code
 
-`npm run lint:metrics` runs ESLint with the normal rules plus limits on how large and tangled the code may be ([`eslint.metrics.config.js`](../eslint.metrics.config.js)). It checks the application code in `src/`, `public/`, and `prisma/`, not the tests, which are long lists of examples by design.
+`npm run lint` checks, among other things, how large and tangled the code may be ([`eslint.config.js`](../eslint.config.js)). These limits apply to the application code in `src/`, `public/`, and `prisma/`, not to the tests, which are long lists of examples by design.
 
 | Rule | Limit | Why |
 |---|---|---|
@@ -16,7 +16,7 @@ This document shows how the clean-code principles are applied in Community Voice
 | `max-nested-callbacks` | 3 | Callbacks inside callbacks are hard to follow |
 | `max-lines` | 150 lines per file | A larger file usually holds several responsibilities |
 
-Blank lines and comments are not counted. The findings are warnings for now, so they do not fail the build. Once the refactoring has brought the code under these limits, the rules move into [`eslint.config.js`](../eslint.config.js) as errors, so they cannot be broken again.
+Blank lines and comments are not counted. During the refactoring, the limits were reported as warnings by a separate command, `npm run lint:metrics`. Once the code was within them (step 3), they became errors in the normal lint, so the "Lint" check on every pull request now fails if new code breaks one.
 
 ### Baseline
 
@@ -48,3 +48,15 @@ How it was done, in two commits that each passed all tests:
 2. The routes moved into [`src/routes/`](../src/routes), one module per area: accounts, pages, reports, and statistics.
 
 The tests were not changed, so they show that the behaviour stayed the same. In addition, 18 requests to the running application gave the same status codes before and after the split.
+
+### After step 3: consistency
+
+1 finding remained, the four parameters of `handleError`, which Express requires. It is marked in the code with its reason, and the limits are now errors in the normal lint.
+
+| Measure | Baseline | After step 2 | After step 3 |
+|---|---|---|---|
+| Findings | 5 | 3 | 0, plus the one required exception |
+| Limits enforced in CI | No | No | Yes |
+
+- `register` (17 statements) now only handles the request and the response. Creating the account moved into [`account-service.js`](../src/services/account-service.js), and choosing the error message into `describeRegistrationFailure`.
+- `showError` (4 parameters) became `showErrorPage(res, { status, message, errorId })`, which other middleware also uses to explain a refusal.
