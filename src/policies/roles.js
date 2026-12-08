@@ -1,4 +1,4 @@
-export const ADMIN_ROLE = 'Admin';
+const ADMIN_ROLE = 'Admin';
 export const CITIZEN_ROLE = 'Citizen';
 
 export function isAdmin(user) {

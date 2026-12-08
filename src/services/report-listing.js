@@ -1,7 +1,7 @@
 // The public list of reports, one page at a time, so a page never loads the whole table.
 import prisma from '../../prismaClient.js';
 
-export const REPORTS_PER_PAGE = 20;
+const REPORTS_PER_PAGE = 20;
 
 // Only what the track page shows: the list is public, so it holds no data about the authors
 const LISTED_FIELDS = { id: true, title: true, description: true, imageUrl: true };
