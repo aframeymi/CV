@@ -39,9 +39,8 @@ Community Voice is a student project under active development. The core workflow
 2. **Fixed texts on the tracking page.** "Your report was successfully submitted. You received 50 bonus points." and "234 more similar reports in your area." always appear. Bonus points do not exist.
 3. **Fixed numbers on the home page.** The three report counts are not read from the database.
 4. **Profile page.** The name, account type, and statistics are fixed text, and the settings form does nothing.
-5. **Pages that do not exist yet.** The **Setting** link in the profile menu goes to `/settings`, and the feedback form on the home page posts to `/feedback`. Both show the 404 page.
-6. **Language choice.** The language selected when registering or on the profile page is ignored.
-7. **Categories.** Categories exist in the database, but a report cannot be given one yet.
+5. **Language choice.** The language selected when registering or on the profile page is ignored.
+6. **Categories.** Categories exist in the database, but a report cannot be given one yet.
 
 **Technical limitations:**
 
