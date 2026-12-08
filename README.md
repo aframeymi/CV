@@ -24,7 +24,7 @@ This README is primarily for developers who want to run, test, or contribute to 
 - User registration, login, logout, email verification, and password reset through Firebase Authentication.
 - Local user profiles and role information stored with Prisma and PostgreSQL.
 - Civic reports with a title, description, neighbourhood, and optional image.
-- Report statuses of `OPEN`, `IN_PROGRESS`, and `RESOLVED`.
+- Report statuses of `OPEN`, `IN_PROGRESS`, and `RESOLVED`, shown on each report. An admin moves a report one step at a time, and every change is recorded in the `status_change` table.
 - Report tracking, 20 reports per page, with editing and deletion for the author or an admin.
 - Image uploads handled with Multer and served from the public uploads directory.
 - Administrative statistics, including counts by status, top reporters, and busiest neighbourhoods.
@@ -35,11 +35,10 @@ Community Voice is a student project under active development. The core workflow
 
 **Not built yet.** These parts are visible in the application but are placeholders:
 
-1. **Report status cannot be changed.** Every report stays `OPEN`. No page changes the status, and the tracking page does not show it. The Received, In Process, and Processed tracker at the top of that page is decorative.
-2. **Fixed texts on the tracking page.** "Your report was successfully submitted. You received 50 bonus points." and "234 more similar reports in your area." always appear. Bonus points do not exist.
-3. **Profile page.** The name, account type, and statistics are fixed text, and the settings form does nothing.
-4. **Language choice.** The language selected when registering or on the profile page is ignored.
-5. **Categories.** Categories exist in the database, but a report cannot be given one yet.
+1. **Fixed texts on the tracking page.** "Your report was successfully submitted. You received 50 bonus points." and "234 more similar reports in your area." always appear. Bonus points do not exist.
+2. **Profile page.** The name, account type, and statistics are fixed text, and the settings form does nothing.
+3. **Language choice.** The language selected when registering or on the profile page is ignored.
+4. **Categories.** Categories exist in the database, but a report cannot be given one yet.
 
 **Technical limitations:**
 
@@ -223,7 +222,7 @@ The [threat model](docs/security/threat-model.md) lists the assets, trust bounda
 
 ## Accounts and roles
 
-Every account starts as a **Citizen**. A citizen must verify their email address before they can submit, edit, or delete reports, and can only edit or delete their own. An **Admin** can edit or delete any report and use the `/admin` routes.
+Every account starts as a **Citizen**. A citizen must verify their email address before they can submit, edit, or delete reports, and can only edit or delete their own. An **Admin** can edit or delete any report, change the status of a report on the tracking page, and use the `/admin` routes.
 
 The application never grants the admin role itself, and the seed never creates an admin. To make someone an admin:
 

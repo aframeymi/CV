@@ -11,6 +11,7 @@ import { preventCaching, securityHeaders } from './middleware/security-headers.j
 import accountRoutes from './routes/accounts.js';
 import pageRoutes from './routes/pages.js';
 import reportRoutes from './routes/reports.js';
+import reportStatusRoutes from './routes/report-status.js';
 import statisticsRoutes from './routes/statistics.js';
 
 const app = express();
@@ -40,6 +41,7 @@ app.use(attachUserIfPresent);
 app.use(accountRoutes);
 app.use(pageRoutes);
 app.use(reportRoutes);
+app.use(reportStatusRoutes);
 app.use(statisticsRoutes);
 
 // Last, so they only see requests that no route above answered

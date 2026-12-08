@@ -45,6 +45,7 @@ describe('a form posted without a valid token', () => {
     ['/api/logout', {}],
     [`/track/${REPORT_ID}/edit`, { title: 'Changed', description: 'by another site' }],
     [`/track/${REPORT_ID}/delete`, {}],
+    [`/track/${REPORT_ID}/status`, { status: 'IN_PROGRESS' }],
   ])('is refused at %s', async (url, form) => {
     const response = await forgedPost(url, form);
 

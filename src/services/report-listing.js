@@ -4,7 +4,7 @@ import prisma from '../../prismaClient.js';
 const REPORTS_PER_PAGE = 20;
 
 // Only what the track page shows: the list is public, so it holds no data about the authors
-const LISTED_FIELDS = { id: true, title: true, description: true, imageUrl: true };
+const LISTED_FIELDS = { id: true, title: true, description: true, imageUrl: true, status: true };
 
 // Newest first. The ID breaks ties, so reports created at the same moment keep a fixed order across pages.
 const NEWEST_FIRST = [{ createdAt: 'desc' }, { id: 'desc' }];
