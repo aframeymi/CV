@@ -170,13 +170,19 @@ npm run lint
 
 The Jest tests replace Firebase and the database with fakes, so they need no `.env`. The same checks run on GitHub for every pull request.
 
-The Playwright browser tests are out of date and will be rewritten. Run them only when the test environment and application server are available:
+The Playwright browser tests check the pages in a real browser. They need a `.env` with a working `DATABASE_URL`, and they start the application themselves on port 5099, so a development server on port 5000 can keep running. They only read pages and never change data. The first time, install the browser:
 
 ```bash
-npx playwright test
+npx playwright install chromium
 ```
 
-A successful test run should report that the configured tests have passed. If the command returns `No tests found`, check the configured test directories and file names before treating the result as successful. If Playwright requires a running server, start the application in a separate terminal first.
+Then run the tests:
+
+```bash
+npm run test:browser
+```
+
+A successful run ends with `10 passed`. If the report form test is skipped, the database has no city with neighborhoods: run `npm run seed` first.
 
 ## 5. Inspect the database
 

@@ -87,3 +87,16 @@ The rules: a report moves one step at a time, forward as the work progresses or 
 The status only changes if the report still has the status the administrator saw. Without this check, two administrators clicking at the same time could both succeed, and the history would show a change from a status the report no longer had. The second click now gets a message to reload the page.
 
 The tracker on the tracking page, which used to be a fixed picture, now shows the real status of each report.
+
+### Step 6: browser tests
+
+The old Playwright tests could not run: they used port 4000, a `/reset-database` route that does not exist, and form fields the forms no longer have. They were replaced by tests that only check what Jest cannot, because Jest never runs the page scripts:
+
+| Test | What it would catch |
+|---|---|
+| Every public page loads without console errors | A script blocked by the Content Security Policy, or a script that crashes |
+| The profile menu opens and closes | A broken menu script |
+| The report form's neighborhood list follows the city | A broken city and neighborhood script |
+| The charts and the home-page counts show the numbers from `/api/stats` | A chart or count that is drawn from the wrong data, or not at all |
+
+The tests only read pages, so they can run against the development database. To confirm they catch problems, the menu script and the home-page counts were broken on purpose: three tests failed.

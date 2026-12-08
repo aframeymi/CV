@@ -42,9 +42,8 @@ Community Voice is a student project under active development. The core workflow
 
 **Technical limitations:**
 
-8. **Uploaded images on Render.** Images are stored on the server's disk, which a redeploy can clear. Object storage would fix this (T-45 in the [threat model](docs/security/threat-model.md)).
-9. **Browser tests.** The Playwright tests are out of date and will be rewritten. The Jest tests are current and run on every pull request.
-10. **One Firebase project.** Local development and the live site share one Firebase project, so accounts created while testing locally also exist on the live site.
+5. **Uploaded images on Render.** Images are stored on the server's disk, which a redeploy can clear. Object storage would fix this (T-45 in the [threat model](docs/security/threat-model.md)).
+6. **One Firebase project.** Local development and the live site share one Firebase project, so accounts created while testing locally also exist on the live site.
 
 Security limitations and accepted risks are listed in the [threat model](docs/security/threat-model.md).
 
@@ -161,7 +160,7 @@ Open `http://localhost:5000` in a browser.
 │   └── validation/         # The rules every form must meet
 ├── tests/
 │   ├── Jest/               # Unit and integration tests, with fakes for Firebase and the database
-│   └── E2E/                # Playwright browser tests (out of date)
+│   └── E2E/                # Playwright browser tests: pages, menu, report form, charts
 ├── views/                  # EJS page templates
 │   └── includes/           # Shared head, navigation bar, and CSRF field
 ├── prismaClient.js         # Shared Prisma client
@@ -178,10 +177,10 @@ Run the configured automated tests with:
 ```bash
 npm test
 npm run lint
-npx playwright test
+npm run test:browser
 ```
 
-`npm test` runs the Jest tests, which replace Firebase and the database with fakes, so they need no secrets or network. The Playwright tests are out of date and will be rewritten.
+`npm test` runs the Jest tests, which replace Firebase and the database with fakes, so they need no secrets or network. `npm run test:browser` runs the Playwright tests in a real browser. They check what Jest cannot: that every public page loads without errors under the Content Security Policy, that the menu opens, that the report form fills the neighborhood list, and that the charts and home-page counts appear. They start the application on port 5099 with the database in `.env`, and only read pages. They do not run on GitHub, because they need that database. The first time, install the browser with `npx playwright install chromium`.
 
 See the [procedural instructions](docs/procedural-instructions.md) for testing procedures and the [contributors guide](CONTRIBUTING.md) for testing requirements.
 

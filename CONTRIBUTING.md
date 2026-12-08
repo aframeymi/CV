@@ -91,7 +91,7 @@ Before opening a pull request, run the checks relevant to your change:
 ```bash
 npm test
 npm run lint
-npx playwright test
+npm run test:browser
 ```
 
 `npm run lint` fails on any warning. If a security rule flags safe code, mark only that line with `// eslint-disable-next-line <rule> -- <reason>`, so the reason is reviewed with the change.
@@ -100,7 +100,7 @@ For a security change, add a test that fails without the change, and check it by
 
 For a report feature, manually test registration, authentication, report creation, tracking, editing, deletion permissions, neighbourhood validation, and image upload behaviour. For a database change, verify both migration and seed commands.
 
-If a test command returns `No tests found`, check the configured test directories and file names. If Playwright requires a running server, start the application in a separate terminal first. If a test cannot be run, state why in the pull request.
+Run the browser tests for any change to a page, a script in `public/`, or the security headers. They start the application themselves and need a `.env` with a working `DATABASE_URL`. If a test cannot be run, state why in the pull request.
 
 ## Pull requests
 
