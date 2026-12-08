@@ -11,6 +11,11 @@ export async function findOrCreateProfile(token) {
   return existing ?? createCitizenProfile(token);
 }
 
+// Looks up a profile without creating one, for pages that anyone may open
+export function findProfile(token) {
+  return findProfileByFirebaseUid(token.uid);
+}
+
 function findProfileByFirebaseUid(firebaseUid) {
   return prisma.user.findUnique({ where: { firebaseUid }, include: { role: true } });
 }

@@ -6,10 +6,13 @@ import { notFound } from '../middleware/error-handler.js';
 import { receiveImage } from '../middleware/image-upload.js';
 import { limitReportSubmissions } from '../middleware/rate-limits.js';
 import { loadReportForModification } from '../middleware/report-access.js';
+import { isAdmin } from '../policies/roles.js';
+import { allowedNextStatuses, STATUS_LABELS, STATUS_STEPS } from '../policies/report-status.js';
 import { UnsupportedImageError } from '../services/image-storage.js';
 import { findReportPage } from '../services/report-listing.js';
 import { createReport, deleteReport, UnknownNeighborhoodError, updateReportText } from '../services/report-service.js';
 import { logSecurityEvent } from '../services/server-log.js';
+import { findProfile } from '../services/user-profile-service.js';
 import { checkForm, newReportForm, pageQuery, reportChangesForm } from '../validation/forms.js';
 
 const router = Router();
@@ -45,6 +48,14 @@ router.post('/submit-report', requireVerifiedUser, limitReports, receiveImage, c
   }
 });
 
+// Only a verified administrator sees the buttons that change the status. The route checks this again.
+async function viewerIsAdmin(req) {
+  if (!req.user?.email_verified) {
+    return false;
+  }
+  return isAdmin(await findProfile(req.user));
+}
+
 router.get('/track', async (req, res, next) => {
   const { values, problem } = checkForm(pageQuery, req.query);
   if (problem) {
@@ -55,7 +66,16 @@ router.get('/track', async (req, res, next) => {
     if (values.page > pageCount) {
       return notFound(req, res);
     }
-    return res.render('track', { title: 'Track', reports, page: values.page, pageCount });
+    return res.render('track', {
+      title: 'Track',
+      reports,
+      page: values.page,
+      pageCount,
+      canChangeStatus: await viewerIsAdmin(req),
+      statusSteps: STATUS_STEPS,
+      statusLabels: STATUS_LABELS,
+      allowedNextStatuses,
+    });
   } catch (error) {
     return next(error);
   }

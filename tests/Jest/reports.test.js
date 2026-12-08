@@ -138,7 +138,7 @@ describe('GET /track', () => {
 
     expect(prisma.report.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        select: { id: true, title: true, description: true, imageUrl: true },
+        select: { id: true, title: true, description: true, imageUrl: true, status: true },
         skip: 20,
         take: 20,
       })

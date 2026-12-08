@@ -1,6 +1,7 @@
 // The rules every form must meet before the server acts on it.
 // Browsers can skip the checks in the HTML, so these are the ones that count.
 import { z } from 'zod';
+import { STATUS_STEPS } from '../policies/report-status.js';
 
 // Length is what makes a password hard to guess. Rules about symbols or digits mostly lead to
 // predictable passwords, so there are none (NIST SP 800-63B).
@@ -57,6 +58,10 @@ export const reportChangesForm = z.object(reportChanges);
 export const newReportForm = z.object({
   ...reportChanges,
   neighborhoodId: recordId('a neighborhood'),
+});
+
+export const statusChangeForm = z.object({
+  status: z.enum(STATUS_STEPS, { error: 'Please choose a valid status.' }),
 });
 
 export const loginForm = z.object({ email: emailAddress, password });

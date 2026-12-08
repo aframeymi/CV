@@ -9,6 +9,7 @@ const prisma = {
     findUnique: jest.fn(),
     findMany: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn(),
     delete: jest.fn(),
     groupBy: jest.fn(),
     count: jest.fn(),
