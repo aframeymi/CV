@@ -182,7 +182,7 @@ Then run the tests:
 npm run test:browser
 ```
 
-A successful run ends with `10 passed`. If the report form test is skipped, the database has no city with neighborhoods: run `npm run seed` first.
+A successful run ends with `10 passed`. If the report form test is skipped, the database has no city with neighborhoods: run `npm run prisma:seed` first.
 
 ## 5. Inspect the database
 

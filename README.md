@@ -7,6 +7,8 @@ This README is primarily for developers who want to run, test, or contribute to 
 ## Contents
 
 - [Features](#features)
+- [Use cases](#use-cases)
+- [Demo walkthrough](#demo-walkthrough)
 - [Project status and known limitations](#project-status-and-known-limitations)
 - [Technology stack](#technology-stack)
 - [Prerequisites](#prerequisites)
@@ -18,6 +20,7 @@ This README is primarily for developers who want to run, test, or contribute to 
 - [Configuration and security](#configuration-and-security)
 - [Accounts and roles](#accounts-and-roles)
 - [Deployment](#deployment)
+- [Authorship](#authorship)
 
 ## Features
 
@@ -28,6 +31,34 @@ This README is primarily for developers who want to run, test, or contribute to 
 - Report tracking, 20 reports per page, with editing and deletion for the author or an admin.
 - Image uploads handled with Multer and served from the public uploads directory.
 - Administrative statistics, including counts by status, top reporters, and busiest neighbourhoods.
+
+## Use cases
+
+| Who | Wants to | How | Main code |
+|---|---|---|---|
+| Visitor | See what has been reported | Open **Track** for the reports and their status, or **Graph** for the totals | [`reports.js`](src/routes/reports.js), [`statistics.js`](src/routes/statistics.js) |
+| Visitor | Take part | Register, verify the email address, and log in | [`auth-controller.js`](src/controllers/auth-controller.js) |
+| Citizen | Report a problem | Fill in **Report** with a title, description, city, neighbourhood, and optional photo | [`reports.js`](src/routes/reports.js), [`report-service.js`](src/services/report-service.js) |
+| Citizen | Correct or withdraw a report | **Edit** or **Delete** on their own report | [`report-access.js`](src/middleware/report-access.js), [`report-policy.js`](src/policies/report-policy.js) |
+| Citizen | Regain access | **Reset password** on the login page | [`auth-controller.js`](src/controllers/auth-controller.js) |
+| Admin | Show progress on a report | **Mark as In progress** or **Mark as Resolved** on the tracking page | [`routes/report-status.js`](src/routes/report-status.js), [`policies/report-status.js`](src/policies/report-status.js) |
+| Admin | Remove an unsuitable report | **Delete** on any report | [`report-policy.js`](src/policies/report-policy.js) |
+| Admin | See who reports most and where | `/admin/analytics` and `/admin/report-stats` | [`statistics.js`](src/routes/statistics.js) |
+
+## Demo walkthrough
+
+This shows every main feature in about ten minutes. Use the [live site](https://cv-wluv.onrender.com), or a local copy with the demo data (`npm run prisma:seed:demo`, see [Quick start](#quick-start)).
+
+1. **Home page.** The three counts at the top come from the database.
+2. **Graph.** A pie chart of reports by status and a bar chart of the busiest neighbourhoods.
+3. **Track.** Reports appear newest first, 20 per page, each with its photo and its status: Received, In progress, or Resolved.
+4. **Register.** Create an account with a password of at least 12 characters, then open the link in the verification email.
+5. **Log in.** The profile menu now shows **Profile** and **Logout**.
+6. **Report.** Choose a city: the neighbourhood list fills with that city's neighbourhoods. Add a photo and submit. The report appears at the top of **Track** as Received.
+7. **Edit and delete.** Change the title of your own report, then try the same on someone else's report: the second is refused with "You can only change your own reports."
+8. **Admin.** Make the account an admin as described in [Accounts and roles](#accounts-and-roles), then reload **Track**. Each report now has buttons for its next and previous step. Click **Mark as In progress**: the tracker moves one step, and the change is saved in the `status_change` table.
+9. **Admin statistics.** Open `/admin/analytics` for the totals and the top reporters. As a citizen, the same address is refused.
+10. **Log out.** The profile menu shows **Sign in** and **Sign up** again.
 
 ## Project status and known limitations
 
@@ -199,6 +230,22 @@ These run on every pull request and every change to `main` ([`.github/workflows`
 | Dependabot | Newer versions of npm packages and GitHub Actions, as weekly pull requests | [`.github/dependabot.yml`](.github/dependabot.yml), **Pull requests** |
 | GitHub secret scanning and push protection | Known kinds of secrets, refused before they are pushed | Repository settings, **Security** |
 
+### Clean-code limits
+
+`npm run lint` fails if application code in `src/`, `public/`, or `prisma/` breaks one of these limits:
+
+| Rule | Limit |
+|---|---|
+| `complexity` | 8 paths per function |
+| `max-lines-per-function` | 30 lines |
+| `max-statements` | 15 per function |
+| `max-params` | 3 |
+| `max-depth` | 3 nested blocks |
+| `max-nested-callbacks` | 3 |
+| `max-lines` | 150 lines per file |
+
+The reasons for each limit, the measurements before and after refactoring, and how the principles were applied are in [Clean Code](docs/clean-code.md).
+
 ## Configuration and security
 
 The [threat model](docs/security/threat-model.md) lists the assets, trust boundaries, and known threats, with the current status of each.
@@ -279,3 +326,7 @@ Render provides `PORT` itself. Never copy local secrets into source control.
 2. Register or log in, and submit a report with an image.
 3. In Render's **Logs**, check that the security events show your own IP address in `ip`. The rate limits count per address, so they only work if `TRUST_PROXY_HOPS` matches the number of proxies. If `ip` shows a private `10.x` address, the number is too low. If it shows an address that a request can set itself with an `X-Forwarded-For` header, it is too high.
 4. The first time only: make an admin as described in [Accounts and roles](#accounts-and-roles), using the SQL editor on the `production` branch.
+
+## Authorship
+
+Community Voice is a solo project by [aframeymi](https://github.com/aframeymi), who designed, built, and maintains all of it: the pages and styles, the Express routes, the database design and seed data, authentication, the security measures, the deployment, the tests, and the documentation. The commit history shows how the project grew, from the first static pages in March 2025 to the current version.
