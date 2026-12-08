@@ -19,7 +19,7 @@ const LIMITS = {
 export default [
   {
     // The Playwright tests still use fields and routes that no longer exist, and will be rewritten
-    ignores: ['node_modules/', 'playwright-report/', 'test-results/', 'tests/E2E/'],
+    ignores: ['node_modules/', 'playwright-report/', 'test-results/'],
   },
   js.configs.recommended,
   security.configs.recommended,
