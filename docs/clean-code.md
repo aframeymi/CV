@@ -71,3 +71,19 @@ Code that nothing used, or that only pretended to work, was removed (YAGNI).
 | 6 exports | Only used inside their own module, so they are now private |
 | The **Setting** menu link and the home-page feedback form | Both led to pages that do not exist and showed the 404 page |
 | The fixed numbers 1524, 1280, and 2390 on the home page | They looked like real data but were not. [`home.js`](../public/home.js) now reads the real counts from `/api/stats`, the same public endpoint the graph page uses |
+
+### Step 5: the report status workflow
+
+The status rules are the most involved logic in the project, so they are kept apart from everything else:
+
+| Part | File | Job |
+|---|---|---|
+| Rules | [`report-status.js`](../src/policies/report-status.js) | Which status may follow which. Plain functions with no database or HTTP, so they are tested on their own |
+| Database | [`report-status-service.js`](../src/services/report-status-service.js) | Changes the status and records it in `StatusChange`, in one transaction |
+| HTTP | [`routes/report-status.js`](../src/routes/report-status.js) | Checks who is asking and what they sent, then calls the two parts above |
+
+The rules: a report moves one step at a time, forward as the work progresses or back one step to correct a mistake. Skipping a step is refused, so the history always shows every step.
+
+The status only changes if the report still has the status the administrator saw. Without this check, two administrators clicking at the same time could both succeed, and the history would show a change from a status the report no longer had. The second click now gets a message to reload the page.
+
+The tracker on the tracking page, which used to be a fixed picture, now shows the real status of each report.
