@@ -3,7 +3,7 @@
 import multer from 'multer';
 import { logSecurityEvent } from '../services/server-log.js';
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_FIELD = 'image';
 
 const LIMITS = {

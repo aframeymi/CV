@@ -91,3 +91,15 @@ describe('GET /graph', () => {
     expect(page.text + script.text).not.toContain('/admin/');
   });
 });
+
+describe('GET /', () => {
+  it('loads the report counts from the public endpoint instead of fixed numbers', async () => {
+    const page = await request(app).get('/');
+    const script = await request(app).get('/home.js');
+
+    expect(page.text).toContain('<script src="/home.js">');
+    expect(page.text).not.toMatch(/class="number"[^>]*>\d/);
+    expect(script.text).toContain("fetch('/api/stats')");
+    expect(page.text + script.text).not.toContain('/admin/');
+  });
+});

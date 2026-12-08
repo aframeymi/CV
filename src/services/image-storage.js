@@ -23,7 +23,7 @@ export class UnsupportedImageError extends Error {
   }
 }
 
-export function detectImageType(bytes) {
+function detectImageType(bytes) {
   return ALLOWED_IMAGE_TYPES.find((type) => type.matches(bytes)) ?? null;
 }
 

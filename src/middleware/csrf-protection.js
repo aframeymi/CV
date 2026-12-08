@@ -7,8 +7,8 @@ import { doubleCsrf } from 'csrf-csrf';
 import { logSecurityEvent } from '../services/server-log.js';
 import { SESSION_COOKIE } from '../services/session-service.js';
 
-export const CSRF_FIELD = '_csrf';
-export const CSRF_COOKIE = 'csrf-token';
+const CSRF_FIELD = '_csrf';
+const CSRF_COOKIE = 'csrf-token';
 const MINIMUM_SECRET_LENGTH = 32;
 const EXPIRED_FORM = 'This form has expired. Please go back, reload the page, and try again.';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);

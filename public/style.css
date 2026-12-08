@@ -193,42 +193,6 @@
     margin-top: 10px;
 }
 
-.feedback-form {
-    background-color: #F9F8F8;
-    width: 100%;
-    margin: auto;
-    text-align: center;
-    padding: 30px;
-}
-
-.feedback-form p {
-    font-size: 17px;
-}
-
-.feedback-form form {
-    margin: 15px;
-}
-
-.feedback-form form input, textarea {
-    background-color: white;
-    color: #A0D0DF;
-    outline: none;
-    border: 1px solid #A0D0DF;
-    border-radius: 5px;
-    width: 40%;
-    padding: 5px;
-    margin: 3px;
-}
-
-.feedback-form form input::placeholder, textarea::placeholder {
-    color: #A0D0DF;
-}
-
-.feedback-form form input[type="submit"] {
-    background-color: #A0D0DF;
-    color: black;
-}
-
 .report-form {
     background-color: #f7f7f7;
     padding: 20px;
@@ -268,6 +232,12 @@
     height: 100px;
     resize: none;
     width: 65%;
+    background-color: white;
+    outline: none;
+}
+
+.report-form textarea::placeholder {
+    color: #A0D0DF;
 }
 
 .report-form .file-upload {
@@ -593,9 +563,6 @@ li {
         font-size: 12px ;
     }
 
-    .feedback-form form input, textarea {
-        width: 70% ;
-    }
 
     
 
@@ -674,9 +641,6 @@ li {
         font-size: 12px ;
     }
 
-    .feedback-form form input, textarea {
-        width: 70% ;
-    }
     #content {
         margin-top: 50%;
     }
